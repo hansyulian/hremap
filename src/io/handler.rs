@@ -84,9 +84,9 @@ pub async fn run(
                         continue;
                     }
                 };
-
                 if should_passthrough(&ev) {
-                    if ev.event_type() != EventType::ABSOLUTE {
+                    let event_type = ev.event_type();
+                    if event_type != EventType::ABSOLUTE && event_type != EventType::SYNCHRONIZATION {
                         virtual_output.emit(&[ev])?;
                     }
                     continue;
@@ -108,7 +108,8 @@ pub async fn run(
                 };
 
                 if should_passthrough(&ev) {
-                    if ev.event_type() != EventType::ABSOLUTE {
+                    let event_type = ev.event_type();
+                    if event_type != EventType::ABSOLUTE && event_type != EventType::SYNCHRONIZATION {
                         virtual_output.emit(&[ev])?;
                     }
                     continue;
