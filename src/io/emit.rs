@@ -1,10 +1,15 @@
-use crate::{config::RuntimeKeyCombo, io::output::VirtualOutputDevice};
+use crate::{
+    io::output::VirtualOutputDevice,
+    types::{
+        RuntimeKeyCombo, RuntimeModifierMask, ALT_KEY_CODE, ALT_MASK_VALUE, CTRL_KEY_CODE,
+        CTRL_MASK_VALUE, META_KEY_CODE, META_MASK_VALUE, SHIFT_KEY_CODE, SHIFT_MASK_VALUE,
+    },
+};
 use anyhow::Result;
 use evdev::{EventType, InputEvent};
-use std::collections::HashSet;
 
-fn emit_key(output: &mut VirtualOutputDevice, code: u16, value: i32) -> Result<()> {
-    output.emit(&[InputEvent::new(EventType::KEY, code, value)])?;
+fn emit_key(output: &mut VirtualOutputDevice, code: usize, value: i32) -> Result<()> {
+    output.emit(&[InputEvent::new(EventType::KEY, code as u16, value)])?;
     Ok(())
 }
 
@@ -12,32 +17,38 @@ pub fn emit_combo(
     output: &mut VirtualOutputDevice,
     combo: &RuntimeKeyCombo,
     value: i32,
-    held_modifiers: Option<&HashSet<u16>>,
+    held_modifier_mask: RuntimeModifierMask,
 ) -> Result<()> {
+    let missing_modifier_mask = (combo.modifier_mask | held_modifier_mask) ^ held_modifier_mask;
     if value != 0 {
-        if let Some(held) = held_modifiers {
-            for code in held {
-                if !combo.modifiers.iter().any(|m| m.code() == *code) {
-                    emit_key(output, *code, value)?;
-                }
-            }
+        if (missing_modifier_mask & SHIFT_MASK_VALUE) == SHIFT_MASK_VALUE {
+            let _ = emit_key(output, SHIFT_KEY_CODE, 1);
         }
-        for modifier in &combo.modifiers {
-            emit_key(output, modifier.code(), value)?;
+        if (missing_modifier_mask & CTRL_MASK_VALUE) == CTRL_MASK_VALUE {
+            let _ = emit_key(output, CTRL_KEY_CODE, 1);
         }
-        emit_key(output, combo.key.code(), value)?;
+        if (missing_modifier_mask & ALT_MASK_VALUE) == ALT_MASK_VALUE {
+            let _ = emit_key(output, ALT_KEY_CODE, 1);
+        }
+        if (missing_modifier_mask & META_MASK_VALUE) == META_MASK_VALUE {
+            let _ = emit_key(output, META_KEY_CODE, 1);
+        }
+        let _ = emit_key(output, combo.key_code, value)?;
     } else {
         // reverse the execution sequence
-        emit_key(output, combo.key.code(), 0)?;
-        for modifier in combo.modifiers.iter().rev() {
-            emit_key(output, modifier.code(), 0)?;
+        let _ = emit_key(output, combo.key_code, 0)?;
+        if (missing_modifier_mask & META_MASK_VALUE) == META_MASK_VALUE {
+            let _ = emit_key(output, META_KEY_CODE, 0);
         }
-        if let Some(held) = held_modifiers {
-            for code in held {
-                if !combo.modifiers.iter().any(|m| m.code() == *code) {
-                    emit_key(output, *code, 0)?;
-                }
-            }
+        if (missing_modifier_mask & ALT_MASK_VALUE) == ALT_MASK_VALUE {
+            let _ = emit_key(output, ALT_KEY_CODE, 0);
+        }
+        if (missing_modifier_mask & CTRL_MASK_VALUE) == CTRL_MASK_VALUE {
+            let _ = emit_key(output, CTRL_KEY_CODE, 0);
+        }
+
+        if (missing_modifier_mask & SHIFT_MASK_VALUE) == SHIFT_MASK_VALUE {
+            let _ = emit_key(output, SHIFT_KEY_CODE, 0);
         }
     }
     Ok(())

@@ -1,55 +1,51 @@
 mod actions;
 mod config;
 mod io;
-mod utils;
+mod types;
 mod watcher;
 
-use tokio::sync::watch;
+use tokio::sync::{mpsc::channel, watch};
 
-fn detect_de() -> &'static str {
-    let xdg = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();
-    let xdg = xdg.to_lowercase();
-    if xdg.contains("kde") || xdg.contains("plasma") {
-        "kde"
-    } else if xdg.contains("gnome") || xdg.contains("unity") || xdg.contains("pop") {
-        "gnome"
-    } else {
-        // fallback: check DESKTOP_SESSION too
-        let session = std::env::var("DESKTOP_SESSION").unwrap_or_default();
-        let session = session.to_lowercase();
-        if session.contains("plasma") || session.contains("kde") {
-            "kde"
-        } else {
-            "gnome"
-        }
-    }
-}
+use crate::{
+    config::{load_raw_config_from_file, parse_runtime_config_from_raw_config},
+    types::{RawConfig, RuntimeMacroStep},
+    watcher::detect_desktop_environment,
+};
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt::init();
-    tracing::debug!("hremap starting...");
+    tracing::info!("hremap starting...");
+
+    let (window_tx, window_rx) = watch::channel(None);
+    let (macro_sender, mut macro_receiver) = channel::<RuntimeMacroStep>(32);
+
+    tracing::debug!("channel initialized");
 
     let config_path = std::env::args()
         .nth(1)
         .unwrap_or_else(|| "config.yaml".to_string());
 
-    tracing::debug!("Loading config from: {}", config_path);
+    tracing::info!("Loading config from: {}", config_path);
 
-    let cfg = config::load(&config_path)?;
-    tracing::debug!(
-        "Config loaded: {} layers, {} profiles",
-        cfg.layers.len(),
-        cfg.profile_map.len()
-    );
+    let raw_config: RawConfig = load_raw_config_from_file(&config_path)?;
+    let runtime_config = parse_runtime_config_from_raw_config(&raw_config, &macro_sender)?;
 
-    let (window_tx, window_rx) = watch::channel(None);
+    tracing::info!("Config loaded:",);
+    tracing::info!("Layer index:");
+    for (key, value) in &runtime_config.layer_name_to_index_map {
+        println!("    {}: {}", key, value);
+    }
+    tracing::info!("wm_class to layer index:");
+    for (key, value) in &runtime_config.wm_class_to_layer_index_map {
+        println!("    {}: {}", key, value);
+    }
 
-    let de = detect_de();
-    tracing::debug!("Detected desktop environment: {}", de);
+    let de = detect_desktop_environment();
+    tracing::info!("Detected desktop environment: {}", de);
 
     tokio::select! {
-        result = io::run(window_rx, cfg) => {
+        result = io::run(window_rx, runtime_config, &mut macro_receiver) => {
             if let Err(e) = result {
                 tracing::error!("Input error: {}", e);
             }

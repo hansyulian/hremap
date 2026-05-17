@@ -1,8 +1,7 @@
 use anyhow::{bail, Result};
 use evdev::Key;
 
-pub const WHEEL_UP: Key = Key::new(254);
-pub const WHEEL_DOWN: Key = Key::new(255);
+use crate::types::{WHEEL_DOWN, WHEEL_UP};
 
 pub fn parse_key(name: &str) -> Result<Key> {
     let key = match name.to_uppercase().as_str() {

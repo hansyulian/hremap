@@ -1,5 +1,4 @@
-use super::utils::run_command;
-use crate::config::VolumeDirection;
+use crate::{actions::run_command::run_command, types::VolumeDirection};
 
 pub fn system_volume(direction: &VolumeDirection, amount: f32) {
     let arg = match direction {

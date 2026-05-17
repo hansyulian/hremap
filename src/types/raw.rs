@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+use crate::types::{LayerMode, MacroMode};
+
 #[derive(Debug, Deserialize, Serialize)]
 pub struct RawConfig {
     pub device_names: Vec<String>,
@@ -33,16 +35,11 @@ pub enum RawAction {
         mode: MacroMode,
         steps: Vec<RawMacroStep>,
     },
-    Layer {
+    SwitchLayer {
         layer: String,
         mode: LayerMode,
     },
     Volume {
-        direction: VolumeDirection,
-        #[serde(default = "default_volume_amount")]
-        amount: f32,
-    },
-    AppVolume {
         direction: VolumeDirection,
         #[serde(default = "default_volume_amount")]
         amount: f32,
@@ -68,24 +65,9 @@ pub enum VolumeDirection {
 pub struct RawMacroStep {
     pub keys: Vec<String>,
     #[serde(default)]
-    pub delay_ms: u64,
+    pub delay_ms: Option<u64>,
     #[serde(default)]
-    pub up: bool,
-}
-
-#[derive(Debug, Deserialize, Serialize, Clone)]
-#[serde(rename_all = "snake_case")]
-pub enum MacroMode {
-    Once,
-    Hold,
-    Toggle,
-}
-
-#[derive(Debug, Deserialize, Serialize, Clone)]
-#[serde(rename_all = "snake_case")]
-pub enum LayerMode {
-    Shift,
-    Toggle,
+    pub up: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

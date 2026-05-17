@@ -27,7 +27,7 @@ layers:
       # toggle layer - press F20 to toggle
       - trigger: ["F20"]
         action:
-          type: layer
+          type: switch_layer
           layer: default_shift
           mode: shift
           
@@ -131,7 +131,7 @@ layers:
     mappings:
       - trigger: ["F20"]
         action:
-          type: layer
+          type: switch_layer
           layer: programming_shift
           mode: shift
   programming_shift:
@@ -157,13 +157,13 @@ layers:
  
       - trigger: ["F20"]          # Mouse Shift → Gaming Base Shift
         action:
-          type: layer
+          type: switch_layer
           layer: gaming_base_shift
           mode: shift
  
       - trigger: ["F14"]          # Foot Center → Gaming Base Shift
         action:
-          type: layer
+          type: switch_layer
           layer: gaming_base_shift
           mode: shift
  
@@ -202,10 +202,6 @@ layers:
           type: key
           keys: ["ESC"]
  
-      - trigger: ["F9"]           # Keyboard G3 → App Volume Toggle
-        action:
-          type: app_volume
-          direction: mute
  
   # ─── Gaming Base Shift ──────────────────────────────────────────────────────
   gaming_base_shift:
@@ -323,13 +319,13 @@ layers:
  
       - trigger: ["F20"]          # Mouse Shift → MMORPG Shift
         action:
-          type: layer
+          type: switch_layer
           layer: mmorpg_shift
           mode: shift
  
       - trigger: ["F14"]          # Foot Center → MMORPG Shift
         action:
-          type: layer
+          type: switch_layer
           layer: mmorpg_shift
           mode: shift
  
