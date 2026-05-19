@@ -10,20 +10,20 @@ use crate::{
 
 pub fn process_remap_action(
     key_code: RuntimeKeyCode,
+    key_value: i32,
     input_event: &InputEvent,
     runtime_execution_context: &mut RuntimeExecutionContext,
     virtual_output: &mut VirtualOutputDevice,
 ) {
     // ignoring shift trigger key's 1 (down) and 2 (held)
-    let value = input_event.value();
     // tracing::debug!(
     //     "Executing remap action for key code {} value {}",
     //     key_code,
-    //     value
+    //     key_value
     // );
 
     // cancel previous actions
-    if value == 0 {
+    if key_value == 0 {
         if let Some(action) = runtime_execution_context.active_actions[key_code] {
             cancel_remap_action(action, runtime_execution_context, virtual_output);
         } else {
@@ -46,5 +46,5 @@ pub fn process_remap_action(
     };
     // set for cancellation action later
     runtime_execution_context.active_actions[key_code] = Some(action);
-    handle_remap_action(value, action, runtime_execution_context, virtual_output);
+    handle_remap_action(key_value, action, runtime_execution_context, virtual_output);
 }

@@ -96,6 +96,7 @@ copy_config() {
     fi
 }
 
+systemctl --user stop "$BINARY_NAME.service"
 if [ "$REPLACE_CONFIG" = true ]; then
     info "Replacing config (--replace-config flag set)..."
     copy_config

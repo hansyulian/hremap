@@ -70,7 +70,7 @@ fn process_input_event(
     runtime_execution_context: &mut RuntimeExecutionContext<'_>,
     virtual_output: &mut VirtualOutputDevice,
 ) {
-    let (action_path, runtime_key_code) =
+    let (action_path, runtime_key_code, runtime_key_value) =
         calculate_action_path(runtime_execution_context.get_current_layer(), input_event);
     match action_path {
         InputActionPath::Passthrough => {
@@ -79,13 +79,14 @@ fn process_input_event(
         InputActionPath::RemapCheck => {
             process_remap_action(
                 runtime_key_code,
+                runtime_key_value,
                 input_event,
                 runtime_execution_context,
                 virtual_output,
             );
         }
         InputActionPath::Modifier => {
-            match input_event.value() {
+            match runtime_key_value {
                 1 => {
                     runtime_execution_context.held_modifier_mask |=
                         MODIFIER_MASK_LOOKUP_TABLE[runtime_key_code];
