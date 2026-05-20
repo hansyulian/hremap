@@ -1,4 +1,7 @@
-use crate::{types::RuntimeExecutionContext, watcher::WindowInfo};
+use crate::{
+    types::{RuntimeExecutionContext, RuntimeSearchLayer},
+    watcher::WindowInfo,
+};
 
 // ─── Layer helpers ────────────────────────────────────────────────────────────
 pub fn on_active_window_change<'a>(
@@ -12,19 +15,39 @@ pub fn on_active_window_change<'a>(
             win.wm_class,
             win.title,
         );
-        let next_layer_index = context
-            .config
-            .wm_class_to_layer_index_map
-            .get(&win.wm_class);
-        tracing::debug!("Next layer index: {:#?}", next_layer_index);
-        match next_layer_index {
-            Some(i) => &context.config.layers[*i],
-            None => &context.config.layers[context.config.default_layer_index],
+        let wm_class_lowercase = win.wm_class.to_lowercase();
+        let next_layer_index_from_wm_class =
+            find_matching_search(&context.config.wm_class_searches, &wm_class_lowercase);
+        tracing::debug!(
+            "WM Class search index: {:#?}",
+            next_layer_index_from_wm_class
+        );
+        match next_layer_index_from_wm_class {
+            Some(i) => &context.config.layers[i],
+            None => {
+                let title_lowercase = win.title.to_lowercase();
+                let next_layer_index_from_title =
+                    find_matching_search(&context.config.title_searches, &title_lowercase);
+                tracing::debug!("Title search index: {:#?}", next_layer_index_from_title);
+                match next_layer_index_from_title {
+                    Some(i) => &context.config.layers[i],
+                    None => &context.config.layers[context.config.default_layer_index],
+                }
+            }
         }
     } else {
         tracing::debug!("No active window");
         &context.config.layers[context.config.default_layer_index]
     };
-    tracing::debug!("Next layer: {}", next_layer.name);
+    tracing::info!("Next layer: {}", next_layer.name);
     context.active_layer = next_layer;
+}
+
+fn find_matching_search<'a>(searches: &'a Vec<RuntimeSearchLayer>, value: &str) -> Option<usize> {
+    for search in searches {
+        if value.contains(&search.search) {
+            return Some(search.layer_index);
+        }
+    }
+    None
 }

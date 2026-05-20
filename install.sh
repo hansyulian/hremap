@@ -72,6 +72,7 @@ fi
 info "Build successful"
 
 # ─── Install binary ──────────────────────────────────────────────────────────
+systemctl --user stop "$BINARY_NAME.service"
 info "Installing binary to $INSTALL_PATH..."
 sudo cp "$BINARY_PATH" "$INSTALL_PATH"
 sudo chmod +x "$INSTALL_PATH"
@@ -96,7 +97,6 @@ copy_config() {
     fi
 }
 
-systemctl --user stop "$BINARY_NAME.service"
 if [ "$REPLACE_CONFIG" = true ]; then
     info "Replacing config (--replace-config flag set)..."
     copy_config
@@ -190,8 +190,6 @@ Wants=graphical-session.target
 [Service]
 Type=simple
 ExecStart=$INSTALL_PATH $CONFIG_DIR/$CONFIG_FILE
-Restart=on-failure
-RestartSec=3
 CPUSchedulingPolicy=rr
 CPUSchedulingPriority=50
 

@@ -72,6 +72,7 @@ pub struct RawMacroStep {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct RawProfile {
-    pub wm_classes: Vec<String>,
+    pub wm_classes: Option<Vec<String>>,
+    pub titles: Option<Vec<String>>,
     pub layer: String,
 }

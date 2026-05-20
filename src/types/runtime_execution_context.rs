@@ -1,6 +1,5 @@
 use crate::types::{
-    LayerMode, RuntimeAction, RuntimeConfig, RuntimeLayer, RuntimeModifierMask,
-    KEY_CODE_LOOKUP_SIZE,
+    RuntimeAction, RuntimeConfig, RuntimeLayer, RuntimeModifierMask, KEY_CODE_LOOKUP_SIZE,
 };
 
 pub struct RuntimeExecutionContext<'a> {

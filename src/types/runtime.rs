@@ -96,9 +96,15 @@ impl RuntimeLayer {
     }
 }
 
+pub struct RuntimeSearchLayer {
+    pub search: String,
+    pub layer_index: usize,
+}
+
 pub struct RuntimeConfig {
     pub layers: Vec<RuntimeLayer>,
-    pub wm_class_to_layer_index_map: HashMap<String, usize>,
+    pub wm_class_searches: Vec<RuntimeSearchLayer>,
+    pub title_searches: Vec<RuntimeSearchLayer>,
     pub layer_name_to_index_map: HashMap<String, usize>,
     pub default_layer_index: usize,
     pub device_names: Vec<String>,

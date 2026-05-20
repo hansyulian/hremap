@@ -2,8 +2,8 @@ use super::parse_key::parse_key;
 use crate::config::macro_runner::create_macro_runner;
 use crate::types::{
     RawAction, RawConfig, RawLayer, RuntimeAction, RuntimeConfig, RuntimeKeyCombo, RuntimeLayer,
-    RuntimeMacroController, RuntimeMacroStep, RuntimeMappings, KEY_CODE_LOOKUP_SIZE, MIN_DELAY_MS,
-    MODIFIER_MASK_LOOKUP_TABLE, MODIFIER_MASK_SIZE,
+    RuntimeMacroController, RuntimeMacroStep, RuntimeMappings, RuntimeSearchLayer,
+    KEY_CODE_LOOKUP_SIZE, MIN_DELAY_MS, MODIFIER_MASK_LOOKUP_TABLE, MODIFIER_MASK_SIZE,
 };
 use anyhow::{bail, Context, Result};
 use std::collections::HashMap;
@@ -188,14 +188,28 @@ pub fn parse_runtime_config_from_raw_config(
     }
 
     // 2. Resolve WM Classes
-    let mut wm_class_to_layer_index_map: HashMap<String, usize> = HashMap::new();
+    let mut wm_class_searches: Vec<RuntimeSearchLayer> = Vec::new();
+    let mut title_searches: Vec<RuntimeSearchLayer> = Vec::new();
     for profile in &raw_config.profiles {
         let layer_index = *layer_name_to_index_map
             .get(&profile.layer)
             .with_context(|| format!("Layer '{}' not found for profile", profile.layer))?;
 
-        for wm_class in &profile.wm_classes {
-            wm_class_to_layer_index_map.insert(wm_class.clone(), layer_index);
+        if let Some(wm_classes) = &profile.wm_classes {
+            for wm_class in wm_classes {
+                wm_class_searches.push(RuntimeSearchLayer {
+                    layer_index,
+                    search: wm_class.clone().to_lowercase(),
+                });
+            }
+        }
+        if let Some(titles) = &profile.titles {
+            for wm_class in titles {
+                title_searches.push(RuntimeSearchLayer {
+                    layer_index,
+                    search: wm_class.clone().to_lowercase(),
+                });
+            }
         }
     }
 
@@ -228,7 +242,8 @@ pub fn parse_runtime_config_from_raw_config(
 
     Ok(RuntimeConfig {
         layers,
-        wm_class_to_layer_index_map,
+        wm_class_searches,
+        title_searches,
         default_layer_index,
         device_names: raw_config.device_names.clone(),
         layer_name_to_index_map,

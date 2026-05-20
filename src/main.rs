@@ -36,9 +36,13 @@ async fn main() -> anyhow::Result<()> {
     for (key, value) in &runtime_config.layer_name_to_index_map {
         println!("    {}: {}", key, value);
     }
-    tracing::info!("wm_class to layer index:");
-    for (key, value) in &runtime_config.wm_class_to_layer_index_map {
-        println!("    {}: {}", key, value);
+    tracing::info!("wm_class search to layer index:");
+    for wm_class in &runtime_config.wm_class_searches {
+        println!("    {}: {}", wm_class.search, wm_class.layer_index);
+    }
+    tracing::info!("title search to layer index:");
+    for title in &runtime_config.title_searches {
+        println!("    {}: {}", title.search, title.layer_index);
     }
 
     let de = detect_desktop_environment();

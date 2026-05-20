@@ -164,7 +164,7 @@ pub async fn watch(tx: watch::Sender<Option<WindowInfo>>) -> anyhow::Result<()> 
                     let info = WindowInfo {
                         title: caption.clone(),
                         wm_class: resource_class.clone(),
-                        wm_class_instance: resource_name.clone(),
+                        // wm_class_instance: resource_name.clone(),
                         pid,
                     };
                     tracing::debug!(
