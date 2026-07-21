@@ -41,6 +41,12 @@ pub fn on_active_window_change<'a>(
     };
     tracing::info!("Next layer: {}", next_layer.name);
     context.active_layer = next_layer;
+
+    for controller in &context.config.macro_controllers {
+        if controller.is_running() {
+            controller.stop();
+        }
+    }
 }
 
 fn find_matching_search<'a>(searches: &'a Vec<RuntimeSearchLayer>, value: &str) -> Option<usize> {
