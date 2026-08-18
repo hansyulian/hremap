@@ -14,7 +14,7 @@ use crate::{
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> anyhow::Result<()> {
-    tracing_subscriber::fmt::init();
+    tracing_subscriber::fmt().with_timer(tracing_subscriber::fmt::time::LocalTime::rfc_3339()).init();
     tracing::info!("hremap starting...");
 
     let (window_tx, window_rx) = watch::channel(None);

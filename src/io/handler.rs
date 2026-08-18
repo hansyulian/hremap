@@ -1,6 +1,6 @@
 use crate::io::calculate_action_path::calculate_action_path;
 use crate::io::emit::emit_combo;
-use crate::io::grab_devices::grab_devices;
+use crate::io::grab_devices::{grab_devices, try_grab_device, DeviceKind};
 use crate::io::on_active_window_change::on_active_window_change;
 use crate::io::output::VirtualOutputDevice;
 use crate::io::process_remap_action::process_remap_action;
@@ -10,6 +10,7 @@ use evdev::InputEvent;
 use futures_util::StreamExt;
 use tokio::sync::mpsc::Receiver;
 use tokio::sync::watch;
+use tokio_udev::{AsyncMonitorSocket, EventType, MonitorBuilder};
 
 use crate::types::{RuntimeConfig, RuntimeMacroStep, MODIFIER_MASK_LOOKUP_TABLE};
 use crate::watcher::WindowInfo;
@@ -29,13 +30,15 @@ pub async fn run(
         anyhow::bail!("No keyboard or mouse devices found");
     }
 
+    let mut udev_monitor = AsyncMonitorSocket::new(
+        MonitorBuilder::new()?.match_subsystem("input")?.listen()?,
+    )?;
+
     let mut runtime_execution_context = RuntimeExecutionContext::new(&runtime_config);
 
     loop {
         tokio::select! {
             // ─── Macro events ─────────────────────────────────────────────
-            // This stays highly efficient. Steps arrive via the cross-thread channels
-            // without any memory allocations or spawned task green-threads.
             Some(macro_step) = macro_receiver.recv() => {
                 let combo = macro_step.combo.clone();
                 let up = macro_step.up;
@@ -50,15 +53,48 @@ pub async fn run(
                 on_active_window_change(&mut runtime_execution_context, &active_window);
             }
 
-            // ─── Input Streams (Keyboard/Mouse) ───────────────────────────
-            Some((_, event)) = keyboard_input_streams.next() => {
-                if let Ok(ev) = event {
-                    process_input_event(&ev, &mut runtime_execution_context, &mut virtual_output);
+            // ─── Hot-plug ─────────────────────────────────────────────────
+            Some(event) = udev_monitor.next() => {
+                match event {
+                    Ok(ev) if ev.event_type() == EventType::Add => {
+                        if let Some(path) = ev.devnode() {
+                            tracing::info!("Hot-plug: device node appeared: {:?}", path);
+                            if let Some((name, kind, stream)) =
+                                try_grab_device(path, &runtime_config.device_names)
+                            {
+                                match kind {
+                                    DeviceKind::Keyboard => {
+                                        keyboard_input_streams.insert(name, stream);
+                                    }
+                                    DeviceKind::Mouse => {
+                                        mouse_input_streams.insert(name, stream);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Ok(_) => {}
+                    Err(e) => tracing::warn!("Hot-plug: udev monitor error: {}", e),
                 }
             }
-            Some((_, event)) = mouse_input_streams.next() => {
-                if let Ok(ev) = event {
-                    process_input_event(&ev, &mut runtime_execution_context, &mut virtual_output);
+
+            // ─── Input Streams (Keyboard/Mouse) ───────────────────────────
+            Some((key, event)) = keyboard_input_streams.next() => {
+                match event {
+                    Ok(ev) => process_input_event(&ev, &mut runtime_execution_context, &mut virtual_output),
+                    Err(e) => {
+                        tracing::error!("Keyboard stream error on '{}': {} — removing to prevent spin loop", key, e);
+                        keyboard_input_streams.remove(&key);
+                    }
+                }
+            }
+            Some((key, event)) = mouse_input_streams.next() => {
+                match event {
+                    Ok(ev) => process_input_event(&ev, &mut runtime_execution_context, &mut virtual_output),
+                    Err(e) => {
+                        tracing::error!("Mouse stream error on '{}': {} — removing to prevent spin loop", key, e);
+                        mouse_input_streams.remove(&key);
+                    }
                 }
             }
         }
