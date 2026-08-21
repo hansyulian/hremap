@@ -1,5 +1,6 @@
 use crate::{
-    types::{RuntimeExecutionContext, RuntimeSearchLayer},
+    io::{cancel_remap_action::cancel_remap_action, output::VirtualOutputDevice},
+    types::{RuntimeExecutionContext, RuntimeSearchLayer, KEY_CODE_LOOKUP_SIZE},
     watcher::WindowInfo,
 };
 
@@ -7,6 +8,7 @@ use crate::{
 pub fn on_active_window_change<'a>(
     context: &'a mut RuntimeExecutionContext,
     window: &Option<WindowInfo>,
+    virtual_output: &mut VirtualOutputDevice,
 ) {
     let next_layer = if let Some(win) = window {
         tracing::info!(
@@ -39,8 +41,20 @@ pub fn on_active_window_change<'a>(
         tracing::debug!("No active window");
         &context.config.layers[context.config.default_layer_index]
     };
+    // Release any virtual keys that are currently held down before switching layers.
+    // Without this, the key-up event would have no active_action to cancel against
+    // and the remapped key stays stuck in the down state.
+    for key_code in 0..KEY_CODE_LOOKUP_SIZE {
+        if let Some(action) = context.active_actions[key_code] {
+            tracing::debug!("Window change: releasing held action for key_code {}", key_code);
+            cancel_remap_action(action, context, virtual_output);
+            context.active_actions[key_code] = None;
+        }
+    }
+
     tracing::info!("Next layer: {}", next_layer.name);
     context.active_layer = next_layer;
+    context.reset_layer_state();
 
     for controller in &context.config.macro_controllers {
         if controller.is_running() {

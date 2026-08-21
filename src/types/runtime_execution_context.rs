@@ -28,4 +28,11 @@ impl<'a> RuntimeExecutionContext<'a> {
             self.active_layer
         }
     }
+
+    /// Called on every window change. Clears transient per-layer state so stale
+    /// actions from the previous window don't bleed into the new one.
+    pub fn reset_layer_state(&mut self) {
+        self.shift_layer = None;
+        self.active_actions = [None; KEY_CODE_LOOKUP_SIZE];
+    }
 }

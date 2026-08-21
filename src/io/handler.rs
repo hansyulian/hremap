@@ -50,7 +50,7 @@ pub async fn run(
             // ─── Window change ────────────────────────────────────────────
             _ = window_change_receiver.changed() => {
                 let active_window = window_change_receiver.borrow_and_update().clone();
-                on_active_window_change(&mut runtime_execution_context, &active_window);
+                on_active_window_change(&mut runtime_execution_context, &active_window, &mut virtual_output);
             }
 
             // ─── Hot-plug ─────────────────────────────────────────────────
