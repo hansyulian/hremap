@@ -1,0 +1,32 @@
+# Profiles pick a layer automatically from the focused window.
+# Matching is a case-insensitive substring test. wm_classes are checked first (in file
+# order), then titles. If nothing matches, default_layer is used.
+# Find a window's wm_class: focus it and read the "Detected Window" line in the log:
+#   journalctl --user -u hremap.service -f
+default_layer: default
+device_names: []
+
+layers:
+  default:
+    mappings:
+      - trigger: ["F24"]
+        action: { type: key, keys: ["CTRL", "TAB"] }
+
+  browser:
+    parent: default
+    mappings:
+      - trigger: ["F23"]
+        action: { type: key, keys: ["CTRL", "SHIFT", "TAB"] }
+
+  game:
+    mappings:
+      - trigger: ["F24"]
+        action: { type: key, keys: ["ESC"] }
+
+profiles:
+  - wm_classes: ["firefox", "chromium", "google-chrome"]
+    layer: browser
+  - wm_classes: ["steam_app_"]
+    layer: game
+  - titles: ["Guild Wars 2"]        # fall back to the window title
+    layer: game

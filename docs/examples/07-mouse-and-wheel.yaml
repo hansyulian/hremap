@@ -1,0 +1,19 @@
+# Mouse buttons and the scroll wheel are remappable like keys.
+# Trigger names: BTN_LEFT, BTN_RIGHT, BTN_MIDDLE, BTN_SIDE (MBACK), BTN_EXTRA (MFORWARD),
+# WHEEL_UP, WHEEL_DOWN.
+default_layer: default
+device_names: ["mouse"]             # only grab devices with "mouse" in their name
+
+layers:
+  default:
+    mappings:
+      - trigger: ["MBACK"]
+        action: { type: key, keys: ["ALT", "LEFT"] }
+      - trigger: ["MFORWARD"]
+        action: { type: key, keys: ["ALT", "RIGHT"] }
+
+      # While Ctrl is held the wheel changes the volume instead of zooming.
+      - trigger: ["CTRL", "WHEEL_UP"]
+        action: { type: volume, direction: up }
+      - trigger: ["CTRL", "WHEEL_DOWN"]
+        action: { type: volume, direction: down }

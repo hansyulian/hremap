@@ -1,0 +1,35 @@
+# launch runs a shell command (`sh -c`), volume controls the default PipeWire sink
+# through `wpctl`. Both fire on key press only.
+default_layer: default
+device_names: []
+
+layers:
+  default:
+    mappings:
+      - trigger: ["META", "T"]
+        action:
+          type: launch
+          command: "konsole"
+
+      - trigger: ["CTRL", "BTN_RIGHT"]
+        action:
+          type: launch
+          command: "flameshot gui"
+
+      # amount is a fraction of full volume (default 0.1 = 10%). Volume is capped at 100%.
+      - trigger: ["F21"]
+        action:
+          type: volume
+          direction: up
+          amount: 0.05
+
+      - trigger: ["F22"]
+        action:
+          type: volume
+          direction: down
+          amount: 0.05
+
+      - trigger: ["F23"]
+        action:
+          type: volume
+          direction: mute           # toggles mute; amount is ignored

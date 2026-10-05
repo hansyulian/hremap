@@ -1,0 +1,30 @@
+# Remap a key or a combo to another key or combo.
+default_layer: default
+device_names: []
+
+layers:
+  default:
+    mappings:
+      # One key -> another key. Key names are case-insensitive.
+      - trigger: ["CAPSLOCK"]
+        action:
+          type: key
+          keys: ["ESC"]
+
+      # One key -> a combo (all keys are pressed together, released in reverse).
+      - trigger: ["F13"]
+        action:
+          type: key
+          keys: ["CTRL", "SHIFT", "TAB"]
+
+      # A combo trigger: modifiers + exactly one non-modifier key.
+      - trigger: ["ALT", "H"]
+        action:
+          type: key
+          keys: ["LEFT"]
+
+      # Mouse buttons work as triggers and as outputs.
+      - trigger: ["MFORWARD"]
+        action:
+          type: key
+          keys: ["PLAY_PAUSE"]

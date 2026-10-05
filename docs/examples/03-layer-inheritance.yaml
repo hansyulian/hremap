@@ -1,0 +1,29 @@
+# A layer can inherit from a parent. The child starts with all of the parent's
+# mappings; any trigger it redefines overrides the parent's. Chains of any depth work.
+default_layer: base
+
+device_names: []
+
+layers:
+  base:
+    mappings:
+      - trigger: ["F21"]
+        action: { type: key, keys: ["F12"] }
+      - trigger: ["F22"]
+        action: { type: key, keys: ["F5"] }
+
+  coding:
+    parent: base                    # F21 and F22 still work here...
+    mappings:
+      - trigger: ["F22"]            # ...except F22, which is overridden
+        action: { type: key, keys: ["CTRL", "R"] }
+
+  coding_rust:
+    parent: coding                  # inherits base + coding
+    mappings:
+      - trigger: ["F23"]
+        action: { type: key, keys: ["CTRL", "SHIFT", "B"] }
+
+profiles:
+  - wm_classes: ["code"]
+    layer: coding

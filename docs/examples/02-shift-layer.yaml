@@ -1,0 +1,29 @@
+# A "shift" layer is active only while the trigger key is held.
+# Typical use: turn an unused mouse/keyboard key into a modifier-like layer switch.
+default_layer: default
+device_names: []
+
+layers:
+  default:
+    mappings:
+      - trigger: ["F20"]            # e.g. an extra mouse button mapped to F20 by its software
+        action:
+          type: switch_layer
+          layer: nav
+          mode: shift               # active while F20 is held
+
+  nav:
+    parent: default                 # keep everything from "default" too
+    mappings:
+      - trigger: ["W"]
+        action: { type: key, keys: ["UP"] }
+      - trigger: ["A"]
+        action: { type: key, keys: ["LEFT"] }
+      - trigger: ["S"]
+        action: { type: key, keys: ["DOWN"] }
+      - trigger: ["D"]
+        action: { type: key, keys: ["RIGHT"] }
+      - trigger: ["Q"]
+        action: { type: key, keys: ["HOME"] }
+      - trigger: ["E"]
+        action: { type: key, keys: ["END"] }

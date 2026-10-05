@@ -1,0 +1,38 @@
+# A macro is a list of timed steps that the daemon replays in a loop while it runs.
+# Each step presses `keys` (or releases them with `up: true`), then waits `delay_ms`
+# (minimum 5 ms) before the next step.
+default_layer: default
+device_names: []
+
+layers:
+  default:
+    mappings:
+      # hold: runs while the trigger is held, stops on release.
+      # Here: tap "1" about every 255 ms (key down, 5 ms later up, then wait 250 ms).
+      - trigger: ["F21"]
+        action:
+          type: macro
+          mode: hold
+          steps:
+            - keys: ["1"]
+              delay_ms: 5
+            - keys: ["1"]
+              up: true
+              delay_ms: 250
+
+      # toggle: first press starts it, next press stops it.
+      # Here: an auto-clicker.
+      - trigger: ["F22"]
+        action:
+          type: macro
+          mode: toggle
+          steps:
+            - keys: ["BTN_LEFT"]
+              delay_ms: 20
+            - keys: ["BTN_LEFT"]
+              up: true
+              delay_ms: 80
+
+      # once: starts on press and ignores presses while already running.
+      # Note: it has no end condition of its own — it keeps cycling its steps until the
+      # focused window changes (which stops every running macro).

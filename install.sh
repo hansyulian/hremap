@@ -72,7 +72,8 @@ fi
 info "Build successful"
 
 # ─── Install binary ──────────────────────────────────────────────────────────
-systemctl --user stop "$BINARY_NAME.service"
+# Stop a previously installed service (it does not exist on a fresh install)
+systemctl --user stop "$BINARY_NAME.service" 2>/dev/null || true
 info "Installing binary to $INSTALL_PATH..."
 sudo cp "$BINARY_PATH" "$INSTALL_PATH"
 sudo chmod +x "$INSTALL_PATH"
@@ -130,7 +131,19 @@ setup_gnome() {
     info "Setting up GNOME-specific components..."
     mkdir -p ~/.local/share/gnome-shell/extensions
     cp -R assets/focused-window-dbus@hremap/ ~/.local/share/gnome-shell/extensions/
-    
+
+    if command -v gnome-extensions > /dev/null 2>&1; then
+        # GNOME Shell only discovers new extensions at login, so this may fail on a first install
+        if gnome-extensions enable "focused-window-dbus@hremap" 2>/dev/null; then
+            info "GNOME extension enabled"
+        else
+            warn "Could not enable the GNOME extension yet — log out and back in, then run:"
+            warn "  gnome-extensions enable focused-window-dbus@hremap"
+        fi
+    else
+        warn "gnome-extensions not found — enable 'Focused Window DBus' manually in the Extensions app"
+    fi
+
     info "GNOME setup complete"
 }
 
