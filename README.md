@@ -1,6 +1,6 @@
 # hremap
 
-A key and mouse remapper for Linux with **per-application layers**. It works on Wayland, on KDE Plasma and GNOME.
+A key and mouse remapper for Linux with **per-application layers**. It works on Wayland (KDE Plasma, GNOME) and on any X11 desktop.
 
 hremap grabs your keyboards and mice, re-emits their events through a virtual device, and changes what the keys do depending on the focused window. Think of it as a small, scriptable alternative to AutoHotkey or vendor mouse software.
 
@@ -18,12 +18,13 @@ hremap grabs your keyboards and mice, re-emits their events through a virtual de
 
 ## Requirements
 
-**Desktop:** KDE Plasma or GNOME on Wayland (X11 should work but is untested). Window-aware profiles depend on this; hremap exits on other desktops. The GNOME extension declares support for GNOME Shell 45-50.
+**Desktop:** KDE Plasma or GNOME (Wayland or X11), or any other X11 desktop such as XFCE, Cinnamon, MATE or i3. Window-aware profiles depend on this; hremap exits on other Wayland compositors (Hyprland, Sway, ...). The GNOME extension declares support for GNOME Shell 45-50.
 
 **System:**
 - Linux with systemd (the installer sets up a user service) and `sudo`
 - A `/dev/uinput` device, plus membership of the `input` and `uinput` groups (the installer sets this up)
 - KDE only: `dbus-monitor` (package `dbus-tools` on Fedora, `dbus-bin` on Debian/Ubuntu)
+- Other X11 desktops only: `xprop` (package `xorg-xprop` on Fedora/Arch, `x11-utils` on Debian/Ubuntu)
 - Optional: PipeWire's `wpctl`, only for the `volume` action
 
 The installer uses `sudo`, `usermod`, `groupadd` and udev, which exist on all mainstream distros. It was only tested on Fedora (KDE).
@@ -51,7 +52,7 @@ cd hremap
 
 The script builds a release binary and sets everything up. It will ask for your `sudo` password. In order, it:
 
-1. Detects KDE or GNOME.
+1. Detects KDE, GNOME or another X11 desktop.
 2. Builds the release binary and installs it to `/usr/local/bin/hremap`.
 3. Copies `config.yaml` (if you made one in the repo root) or `config.yaml.example` to `~/.config/hremap/config.yaml`. An existing config is kept; pass `--replace-config` to overwrite it.
 4. GNOME: installs and enables the `focused-window-dbus@hremap` extension. KDE: nothing extra, hremap loads its KWin script itself.
@@ -119,7 +120,8 @@ Without the installer you need access to `/dev/input/*` and `/dev/uinput` (the g
 |---|---|
 | `No keyboard or mouse devices found` | No device matched `device_names`, or you lack permission on `/dev/input/*`. Check `groups` shows `input`, and log out and in after install. |
 | `Permission denied` on `/dev/uinput` | You are not yet in the `uinput` group in this session (log out and in), or the udev rule is missing (`ls /etc/udev/rules.d/99-uinput.rules`). |
-| `Unsupported DE: ...` | `XDG_CURRENT_DESKTOP` is not KDE or GNOME. |
+| `Unsupported desktop environment` | Not KDE, GNOME or an X11 session (e.g. Hyprland, Sway, COSMIC). |
+| X11: no window changes detected | Install `xprop` (see Requirements). |
 | GNOME: service exits / `Watcher error` | The `focused-window-dbus@hremap` extension is not enabled. |
 | KDE: no window changes detected | Install `dbus-monitor` (see Requirements). |
 | Profile never matches | Read the `Detected Window` line in the log and compare the `wm_class` (matching is a substring, case-insensitive). |
@@ -148,5 +150,6 @@ Without the installer you need access to `/dev/input/*` and `/dev/uinput` (the g
 ## Known limitations
 
 - The config is not reloaded live; restart the service.
-- Only KDE Plasma and GNOME are supported for window-aware profiles.
+- Window-aware profiles work on KDE Plasma, GNOME and X11 sessions only. Other Wayland compositors are not supported yet.
+- X11: the title is read when a window is focused, not when it changes afterwards.
 - `once` macros keep looping until the window changes (see [the macro docs](docs/configuration.md#macro)).

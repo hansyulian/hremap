@@ -9,12 +9,14 @@ use tokio::sync::{mpsc::channel, watch};
 use crate::{
     config::{load_raw_config_from_file, parse_runtime_config_from_raw_config},
     types::{RawConfig, RuntimeMacroStep},
-    watcher::detect_desktop_environment,
+    watcher::detect_watcher,
 };
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> anyhow::Result<()> {
-    tracing_subscriber::fmt().with_timer(tracing_subscriber::fmt::time::LocalTime::rfc_3339()).init();
+    tracing_subscriber::fmt()
+        .with_timer(tracing_subscriber::fmt::time::LocalTime::rfc_3339())
+        .init();
     tracing::info!("hremap starting...");
 
     let (window_tx, window_rx) = watch::channel(None);
@@ -45,8 +47,8 @@ async fn main() -> anyhow::Result<()> {
         println!("    {}: {}", title.search, title.layer_index);
     }
 
-    let de = detect_desktop_environment();
-    tracing::info!("Detected desktop environment: {}", de);
+    let watcher = detect_watcher();
+    tracing::info!("Detected desktop environment: {}", watcher.name);
 
     tokio::select! {
         result = io::run(window_rx, runtime_config, &mut macro_receiver) => {
@@ -54,13 +56,7 @@ async fn main() -> anyhow::Result<()> {
                 tracing::error!("Input error: {}", e);
             }
         }
-        result = async move {
-            match de {
-                "kde" => watcher::kde::watch(window_tx).await,
-                "gnome" => watcher::gnome::watch(window_tx).await,
-                _ => Err(anyhow::anyhow!("Unsupported DE: {}", de)),
-            }
-        } => {
+        result = (watcher.watch)(window_tx) => {
             if let Err(e) = result {
                 tracing::error!("Watcher error: {}", e);
             }

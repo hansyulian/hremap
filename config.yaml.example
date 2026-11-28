@@ -1,4 +1,4 @@
-# hremap starter config — copied to ~/.config/hremap/config.yaml by install.sh.
+    # hremap starter config — copied to ~/.config/hremap/config.yaml by install.sh.
 # Restart the service after editing:  systemctl --user restart hremap.service
 # More samples: docs/examples/   Full reference: docs/configuration.md
 

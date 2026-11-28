@@ -9,16 +9,15 @@ use super::types::WindowInfo;
 
 const KWIN_SCRIPT: &str = r#"
 workspace.windowActivated.connect(function(window) {
-    if (!window) return;
     callDBus(
         "org.kde.WindowWatcher",
         "/WindowWatcher",
         "org.kde.WindowWatcher",
         "windowActivated",
-        window.caption || "",
-        window.resourceClass || "",
-        window.resourceName || "",
-        window.pid || 0
+        window ? window.caption || "" : "",
+        window ? window.resourceClass || "" : "",
+        window ? window.resourceName || "" : "",
+        window ? window.pid || 0 : 0
     );
 });
 "#;
@@ -173,7 +172,7 @@ pub async fn watch(tx: watch::Sender<Option<WindowInfo>>) -> anyhow::Result<()> 
                         info.title,
                         info.pid
                     );
-                    tx.send(Some(info)).ok();
+                    tx.send(info.into_focused()).ok();
                     field = 0;
                     continue;
                 }

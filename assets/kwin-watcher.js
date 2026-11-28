@@ -1,13 +1,12 @@
 workspace.windowActivated.connect(function (window) {
-  if (!window) return;
   callDBus(
     "org.kde.WindowWatcher",
     "/WindowWatcher",
     "org.kde.WindowWatcher",
     "windowActivated",
-    window.caption || "",
-    window.resourceClass || "",
-    window.resourceName || "",
-    window.pid || 0
+    window ? window.caption || "" : "",
+    window ? window.resourceClass || "" : "",
+    window ? window.resourceName || "" : "",
+    window ? window.pid || 0 : 0
   );
 });

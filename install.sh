@@ -53,8 +53,10 @@ detect_de() {
     local session="${DESKTOP_SESSION,,}"
     if [[ "$xdg" == *"kde"* || "$xdg" == *"plasma"* || "$session" == *"plasma"* || "$session" == *"kde"* ]]; then
         echo "kde"
-    elif [[ "$xdg" == *"gnome"* || "$xdg" == *"unity"* || "$xdg" == *"pop"* ]]; then
+    elif [[ "$xdg" == *"gnome"* || "$session" == *"gnome"* ]]; then
         echo "gnome"
+    elif [[ "${XDG_SESSION_TYPE,,}" == "x11" ]]; then
+        echo "x11"
     else
         echo "unknown"
     fi
@@ -147,8 +149,15 @@ setup_gnome() {
     info "GNOME setup complete"
 }
 
+setup_x11() {
+    if ! command -v xprop > /dev/null 2>&1; then
+        warn "xprop not found — install it (package x11-utils on Debian/Ubuntu, xorg-xprop on Fedora/Arch)"
+    fi
+}
+
 case "$DE" in
     kde)   setup_kde ;;
+    x11)   setup_x11 ;;
     gnome) setup_gnome ;;
     *)     warn "Unknown desktop environment — skipping DE-specific setup" ;;
 esac

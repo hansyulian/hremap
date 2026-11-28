@@ -26,7 +26,7 @@ pub async fn watch(tx: watch::Sender<Option<WindowInfo>>) -> Result<()> {
     if let Ok(json) = proxy.get().await {
         if let Ok(info) = serde_json::from_str::<WindowInfo>(&json) {
             tracing::debug!("Initial window: {:?}", info);
-            let _ = tx.send(Some(info));
+            let _ = tx.send(info.into_focused());
         }
     }
 
@@ -39,7 +39,7 @@ pub async fn watch(tx: watch::Sender<Option<WindowInfo>>) -> Result<()> {
         if let Ok(args) = signal.args() {
             if let Ok(info) = serde_json::from_str::<WindowInfo>(&args.window) {
                 tracing::debug!("Window changed: {:?}", info);
-                let _ = tx.send(Some(info));
+                let _ = tx.send(info.into_focused());
             }
         }
     }
